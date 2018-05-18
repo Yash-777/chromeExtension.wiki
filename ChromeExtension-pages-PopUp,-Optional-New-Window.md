@@ -75,7 +75,9 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse){
 	}
 });
 ```
-[contentScript.js](http://www.adambarth.com/experimental/crx/docs/content_scripts.html)
+
+[![IMAGE ALT TEXT HERE](https://i.ytimg.com/vi/l2yYv4nF-eU/hqdefault.jpg?sqp=-oaymwEYCKgBEF5IVfKriqkDCwgBFQAAhkIYAXAB&rs=AOn4CLB5jEclthS14oZtASO1XfcK8Vw4zw)](https://youtu.be/laLudeUmXHM)
+ [contentScript.js](http://www.adambarth.com/experimental/crx/docs/content_scripts.html)
 ```javascript
 chrome.storage.local.set({
 	'startRecording': 'stop'
@@ -97,8 +99,6 @@ function timeOutFun() {
 }
 // ...
 ```
-
-[![IMAGE ALT TEXT HERE](http://img.youtube.com/vi/YOUTUBE_VIDEO_ID_HERE/0.jpg)](https://www.youtube.com/embed/laLudeUmXHM)
 
 -----
 
