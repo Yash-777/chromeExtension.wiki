@@ -137,6 +137,9 @@ jQuery.Ajax() [Examples](https://www.sitepoint.com/5-jquery-ajax-examples/):
 
 ```javascript
 
+var endPointAddress = "https://yash.test.com:8443";
+var saveObjectsPath = endPointAddress + "/ServerApp/SaveObjects";
+var checkPageNamePath = endPointAddress + "/ServerApp/CheckPageName";
 var myData;
 function sendRequestJQuery( paramData, paramData2 ) {
   var jqxhr = $.ajax({
