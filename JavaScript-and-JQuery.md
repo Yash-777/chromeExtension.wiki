@@ -184,7 +184,7 @@ function sendRequestJQuery( paramData, paramData2 ) {
         setTimeout(closeError, 2000);
       }
     } else {
-       console.log("Error with status Code : " + jqXHR.statusText);
+       console.log("Error with status Code : " + jqXHROrData.statusText);
     }
   });
 }
