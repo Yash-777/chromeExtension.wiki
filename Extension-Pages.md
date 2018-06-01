@@ -10,9 +10,7 @@ The popup is the window displayed when you click on the extension icon in the to
 
 * `browser_action` « `default_popup` « The problem is when we click on document it get disappear.
 
-![](https://adpearance.com/images/blog/popupscript.png)
-
-![default_popup](https://developer.chrome.com/static/images/overview/page_color.png)
+![](https://developer.chrome.com/static/images/browser-action.png) 
 
 ```javascript
 {
@@ -28,6 +26,9 @@ The popup is the window displayed when you click on the extension icon in the to
 }
 ```
 
+![](https://developer.chrome.com/static/images/overview/arch-2.gif)
+![](https://developer.chrome.com/static/images/overview/arch-cs.gif)
+
  * `options_page` get displayed in new seaperate TAB.
 ```javascript
 {
@@ -35,6 +36,9 @@ The popup is the window displayed when you click on the extension icon in the to
     "options_page": "src/mypopup.html",
 }
 ```
+
+![](https://raw.githubusercontent.com/Yash-777/chromeExtension/master/images/wiki/content_scripts.png)
+
 ##### PERMISSIONS
 The permissions array defines the permissions for the extension. In the case of my extension, the only permission I need is permission to perform cross-domain AJAX requests to fourevents.adpearance.com (I use AJAX to monitor pending events and mark events as posted). Without adding the FourEvents URL, the extension would throw a same origin policy error if I made an AJAX request to that URL.
 
@@ -59,16 +63,12 @@ Hopefully you learned a thing or two about Chrome extensions. As is true with mo
 
 ---------
 
-[Rich Notifications](https://developer.chrome.com/extensions/desktop_notifications)
+#### Notifications
 
 Use the [`chrome.notifications`](https://developer.chrome.com/apps/notifications) API to create rich notifications using templates and show these notifications to users in the system tray. 
 
-Use rich desktop notifications to notify users that something important has happened. Notifications appear outside the browser window. As the following snapshots show, the details of how notifications look and where they're shown depend on the platform.
 
 ![](https://developer.chrome.com/static/images/app_codelab/notification-example.png)
-
-![](https://developer.chrome.com/static/images/notification-windows.png)
-![](https://developer.chrome.com/static/images/notification-linux.png)
 
 When the user clicks on the notification, the Todo app window should come into view.
 
@@ -88,11 +88,15 @@ In `background.js`, If there is at least one open todo item, create a notificati
 chrome.notifications.create(string notificationId, NotificationOptions options, function callback)
 ```
 
+[Create a notification](https://developer.chrome.com/apps/app_codelab_alarms#create-notification)
+
 ```javascript
 chrome.notifications.create('reminder', {
 	type: 'basic',
 	iconUrl: 'images/Logo_20.png',
-	title: 'Don\'t forget!',
+	title: 'Event Fired',
 	message: 'You have * things to do. Wake up, dude!'
 }, function(notificationId) {});
 ```
+
+[Rich Notifications](https://developer.chrome.com/extensions/desktop_notifications) web notifications API has been deprecated.
