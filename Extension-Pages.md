@@ -100,3 +100,31 @@ chrome.notifications.create('reminder', {
 ```
 
 [Rich Notifications](https://developer.chrome.com/extensions/desktop_notifications) web notifications API has been deprecated.
+
+----
+
+#### [chrome.tabs](https://developer.chrome.com/extensions/tabs)
+
+![](https://developer.chrome.com/static/images/tabs.png)
+
+Use the chrome.tabs API to interact with the browser's tab system. You can use this API to create, modify, and rearrange tabs in the browser.
+> _**You must declare the "tabs" permission in the manifest file.**_
+
+[Working with the Tabs API](https://developer.mozilla.org/en-US/Add-ons/WebExtensions/Working_with_the_Tabs_API)
+<br />
+Tabs let a user open several web pages in their browser window and then switch between those web pages. With the Tabs API, you can work with and manipulate these tabs to create utilities that provide users with new ways to work with tabs or to deliver the features of your extension.
+
+```javascript
+chrome.tabs.query({}, function(tabs) {
+    var message = {foo: bar};
+    for (var i=0; i<tabs.length; ++i) {
+        chrome.tabs.sendMessage(tabs[i].id, message);
+    }
+});
+```
+
+---
+
+##### [chrome.windows](https://developer.chrome.com/extensions/windows)
+
+![](https://developer.chrome.com/static/images/windows.png)
