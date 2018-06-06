@@ -10,7 +10,14 @@ The popup is the window displayed when you click on the extension icon in the to
 
 * `browser_action` « `default_popup` « The problem is when we click on document it get disappear.
 
+Inject Google [Chrome Extension into Chrome browser](https://www.c-sharpcorner.com/article/google-chrome-extension-project-with-microsoft-visual-studio/)
+
+ « Navigate to `chrome://extensions` in browser. You can also access this page by clicking on the Chrome menu on the top right side of the "customize and control" Google Chrome options, by hovering over "More Tools" and selecting "Extensions".<br />
+ « Check the checkbox next to "Developer Mode".<br />
+ « Click "Load Unpacked Extension" and select the “app” directory for your "Extensions Project" extension.<br />
+
 ![](https://developer.chrome.com/static/images/browser-action.png) 
+![](https://csharpcorner-mindcrackerinc.netdna-ssl.com/article/google-chrome-extension-project-with-microsoft-visual-studio/Images/image001.jpg)
 
 ```javascript
 {
@@ -119,6 +126,219 @@ chrome.tabs.query({}, function(tabs) {
     var message = {foo: bar};
     for (var i=0; i<tabs.length; ++i) {
         chrome.tabs.sendMessage(tabs[i].id, message);
+    }
+});
+```
+
+Example : 
+
+ * manifest.json
+```javascript
+{
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*", "\u003Call_urls>"],
+      "js": [ "src/jquery.js", "content_files/DOMAccessable.js"],
+      "css": ["content_files/DOMAccessable.css"],
+      "match_about_blank": true,
+      "all_frames": true,
+      "run_at": "document_end"
+    }
+  ],
+  
+}
+```
+
+ * content_scripts.js
+```javascript
+var documentType = 'window';
+if( window.self !== window.top ) {
+    console.log('IFRAME document where Content Script is executing');
+    
+    documentType = 'iframe';
+} else {
+    console.log('window document where Content Script is executing');
+}
+
+// To activate Listener in all the content scripts of the 'Dyanmic Frames'.
+chrome.storage.local.get(['recording'], function (result) {
+    var msg = result.recording;
+    console.log(msg);
+    
+    if( msg == "start" ) {
+        activateListeners();
+    }
+});
+
+function activateListeners() {
+    
+    console.log('DOMContentLoaded addEventListener functions assigned.');
+    //window.addEventListener("message", postMessagelistener, false);
+    
+    for (let el of document.getElementsByTagName('*')) {
+        el.addEventListener('mouseover', mouseoverFunction);
+        el.addEventListener('mouseout', mouseOUTFunction);
+    }
+    window.addEventListener('keydown', handleKeyDown, false);
+    if( documentType === 'window' ) {
+        window.addEventListener('click', onClickFunction, false);
+    }
+}
+function de_activateListeners() {
+    console.log('De Activate listener Called.');
+    for (let el of document.getElementsByTagName('*')) {
+        el.removeEventListener('mouseover', mouseoverFunction);
+        el.removeEventListener('mouseout', mouseOUTFunction);
+    }
+    window.removeEventListener('keydown', handleKeyDown);
+    if( documentType === 'window' ) {
+        window.removeEventListener('click', onClickFunction);
+    }
+}
+function onClickFunction() {
+    console.log('Click action performed on window.');
+}
+function mouseoverFunction(e) {
+    onMouse_Tag = e.target || e.srcElement;
+    console.log('onMouse_Tag : ', onMouse_Tag.nodeName);
+    onMouse_Tag.classList.add('highlight');
+    
+}
+function mouseOUTFunction(e) {
+    onMouse_Tag = e.target || e.srcElement;
+    onMouse_Tag.classList.remove('highlight');
+}
+function handleKeyDown( KeyboardEvent ) {
+    keyDownCode = KeyboardEvent.keyCode || KeyboardEvent.which;
+    console.log('KeyDown Function called with key code: ', keyDownCode);
+}
+```
+
+ * backgroundScript.js
+
+```javascript
+(function () {
+    
+    console.log("background File loaded.");
+    var myExtensionID = '';
+    var extensionTabID = 0;
+    
+    var curTabID = 0;
+    chrome.tabs.onSelectionChanged.addListener( function( tabId, selectInfo ) {
+        curTabID = tabId;
+        console.log('===== \n chrome.tabs.onSelectionChanged TabID : ', curTabID);
+        //curWinID = selectInfo.windowId;
+    });
+    
+    var openOptionsPanel = function( tab ) {
+        let contentWindowId = tab.windowId;
+        console.log(tab ,' « contentWindowId', contentWindowId );
+        
+        alert("init : "+contentWindowId);
+        var features = "titlebar=no,menubar=no,location=no," +
+            "resizable=no,scrollbars=no,status=no,width=550, height=265";
+        window.open("src/mypopup.html", "SeWinID", features);
+    };
+    
+    chrome.browserAction.onClicked.addListener((tab) => {
+        console.log('Add click action for the button on the right of the address bar : ');
+        myExtensionID = chrome.runtime.id;
+        
+        console.log('myExtensionID : ', myExtensionID);
+        
+        chrome.tabs.query({active: true, currentWindow: true}, function(tabs) {
+            openOptionsPanel( tabs[0] );
+            console.log('TabID : ', tabs[0].id);
+            
+            console.dir('List', tabs );
+            chrome.tabs.sendMessage(tabs[0].id, { eventPage: "toggle"}, function(response) {
+                // Initial where popup get opened, storing the tabID.
+                curTabID = tabs[0].id;
+                console.log('Background File « sending message to Tab Application Content Script');
+            });
+            
+            /*var currentURL = chrome.runtime.getURL();
+            console.log("Current Active Tab URL : ", currentURL );*/
+        });
+    });
+    
+    // chrome.runtime.sendMessage( { type:"popupOpened" } ); on loading POPUP.JS
+    chrome.runtime.onMessage.addListener( function(request, sender, sendResponse){
+        console.log("popup.js messages...", request);
+        
+        
+        if( request.type == "popupOpened" ) {
+            console.log("popup.js messages to backgroung script file.", sender.tab.id);
+            console.log('sender.id : ', sender.id, '\t sender.tab.id : ', sender.tab.id);
+        } else if( request.type == 'XPATH' ) {
+            // chrome.runtime.sendMessage( { type:'XPATH', xpath: generated_XPath } );
+            console.log('DOM « Backgrount, Sending to editor. ', request);
+            
+            //notifications
+            chrome.notifications.create('reminder', {
+                type: 'basic',
+                iconUrl: 'images/Logo_20.png',
+                title: 'Generated XPATH!',
+                //message: '{ '+request.xpath+' }'
+                message: request
+            }, function(notificationId) {});
+            
+            chrome.runtime.sendMessage( request );
+        } else if( request.find == "domEle" ) {
+            console.log('BG « Content script message for findElement.');
+            
+            chrome.tabs.sendMessage( curTabID, request,
+                function(response) {
+                    console.log(response);
+                }
+            );
+        } else if( request.inspector == "stopRecording" ) {
+            console.log('BG « Content script message for stopRecording.');
+            chrome.tabs.query({}, function(tabs) {
+                for (var i=0; i<tabs.length; ++i) {
+                    //console.log('chrome.tabs.sendMessage : ', tabs[i].id);
+                    chrome.tabs.sendMessage(tabs[i].id, {inspector : "stopRecording"});
+                }
+            });
+            
+            chrome.storage.local.set({
+                'recording': 'stop'
+            });
+        } else if(request.inspector == "startRecording") {
+            console.log('BG « Content script message for startRecording.');
+            
+            /*chrome.tabs.sendMessage( curTabID, {inspector : "startRecording"},
+                function(response) {
+                    console.log(response);
+                }
+            );*/
+            // To send the message to all the tabs to startRecording.
+            chrome.tabs.query({}, function(tabs) {
+                for (var i=0; i<tabs.length; ++i) {
+                    //console.log('chrome.tabs.sendMessage : ', tabs[i].id);
+                    chrome.tabs.sendMessage(tabs[i].id, {inspector : "startRecording"});
+                }
+            });
+            // Storing the data in Storage, So that dynaic content script can automate start recording.
+            chrome.storage.local.set({
+                'recording': 'start'
+            });
+        }
+    });
+})();
+```
+
+ * popup.js
+```javascript
+// Sending message to extension background script files.
+chrome.runtime.sendMessage( { type:"popupOpened" } );
+
+chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
+    console.log("popup.js messages...", request);
+    
+    // chrome.runtime.sendMessage( request );
+    if(request.key == 'SomeValue') {
+        console.log('DOM « Backgrount « Editor : ', request.key2);
     }
 });
 ```
