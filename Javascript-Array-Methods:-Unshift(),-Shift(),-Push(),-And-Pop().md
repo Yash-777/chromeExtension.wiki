@@ -34,3 +34,34 @@ C
 A
 (3) ["X", "A", "B"]
 ```
+-----
+
+##### [Array.prototype.includes()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/includes)
+
+In ES2016, there is Array.prototype.includes(). The includes() method determines whether an array contains a specified element. This method returns true if the array contains the  element, and false if not.
+
+```
+data.includes( "A" );
+
+var array1 = [1, 2, 3];
+console.log(array1.includes(2)); // expected output: true
+console.log(array1.includes(5)); // expected output: false
+```
+
+The indexOf() method searches the array for the specified item, and returns its position. Returns -1 if the item is not found.
+
+```
+data.indexOf( "A" ); // 1 [Avaliable in array.]
+```
+
+----
+
+Since ECMAScript6, one can use [Set](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set): The Set object lets you store unique values of any type, whether primitive values or object references.
+
+Example: <sup>[Reference](https://stackoverflow.com/a/34655940/5081877)</sup>
+```javascript
+var myArray = ['A', 'B', 'C'];
+var mySet = new Set(myArray);
+var hasB = mySet.has('B'); // true
+var hasZ = mySet.has('Z'); // false
+```
