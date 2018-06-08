@@ -70,6 +70,32 @@ Returns a reference to the topmost window in the window hierarchy. Where the win
 
  * [Window.self](https://developer.mozilla.org/en-US/docs/Web/API/Window/self)
 The Window.self read-only property returns the window itself, as a WindowProxy. It can be used with dot notation on a window object (that is, window.self) or standalone (self). The advantage of the standalone notation is that a similar notation exists for non-window contexts, such as in Web Workers. By using self, you can refer to the global scope in a way that will work not only in a window context (self will resolve to window.self) but also in a worker context (self will then resolve to WorkerGlobalScope.self).
+
+main application Window
+```html
+<script type="text/javascript" id="extensionID_777">
+	function frameFunctionCallBack() {
+	  console.log('Function called. frameFunctionCallBack');
+	  return '777';
+	}
+	function frameFunctionCall() {
+	  console.log('Function called. frameFunctionCall');
+	}
+</script>
+```
+frame window to access parent window function.
+```javascript
+var res = parent.frameFunctionCallBack();
+console.log( res );
+
+parent.frameFunctionCall();
+```
+Output:
+```
+Uncaught DOMException: Blocked a frame with origin "https://accounts.paytm.com" from accessing a cross-origin frame.
+    at <anonymous>:1:8
+```
+
 ---
 
  * [SecurityError: Blocked a frame with origin from accessing a cross-origin frame](https://stackoverflow.com/q/25098021/5081877)
