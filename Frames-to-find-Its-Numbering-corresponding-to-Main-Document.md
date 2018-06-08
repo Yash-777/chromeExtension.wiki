@@ -96,6 +96,12 @@ Uncaught DOMException: Blocked a frame with origin "https://accounts.paytm.com" 
     at <anonymous>:1:8
 ```
 
+#### [Cross-compartment access](https://developer.mozilla.org/en-US/docs/Mozilla/Gecko/Script_security)
+
+| Same-origin | Cross-origin |
+| :--: | :--: |
+| <img src="https://mdn.mozillademos.org/files/9731/cross-origin-wrapper.png" alt="" style="display: block; margin-left: auto; margin-right: auto; width: 443px;"> | <img src="https://mdn.mozillademos.org/files/9737/xray-wrapper.png" alt="" style="display: block; margin-left: auto; margin-right: auto; width: 443px;"> |
+
 ---
 
  * [SecurityError: Blocked a frame with origin from accessing a cross-origin frame](https://stackoverflow.com/q/25098021/5081877)
