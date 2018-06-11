@@ -106,3 +106,66 @@ Uncaught DOMException: Blocked a frame with origin "https://accounts.paytm.com" 
 
  * [SecurityError: Blocked a frame with origin from accessing a cross-origin frame](https://stackoverflow.com/q/25098021/5081877)
  * [Chrome Extensions PPT](https://www.slideshare.net/bantic/chrome-extensions-at-manhattan-js)
+
+---
+
+Frames listeners to receive data from main window.
+```javascript
+var framesMessage = '';
+function postMessagelistener( event ) {
+    if( event.data ) {
+        var jsonObject = JSON.parse( event.data );
+        console.log("DOM postMessagelistener: ", event.data);
+        if( jsonObject['message~'] ) {
+            framesMessage = jsonObject['message~'];
+        }
+    }
+}
+```
+[Cross-Origin Resource Sharing](https://spring.io/understanding/CORS) (CORS) is a technique for relaxing the same-origin policy, allowing Javascript on a web page to consume a REST API served from a different origin.
+
+```javascript
+var framesCollection = window.document.getElementsByTagName('IFRAME');
+for(var i = 0; i < framesCollection.length; i++) {
+    var json = new Object();
+    json['message~'] = '[IFRAME, '+i+']';
+    var jsonString = JSON.stringify( json );
+    framesCollection[i].contentWindow.postMessage(jsonString, '*');
+}
+var framesCollection = window.document.getElementsByTagName('FRAME');
+for(var i = 0; i < framesCollection.length; i++) {
+    var json = new Object();
+    json['message~'] = '[FRAME, '+i+']';
+    var jsonString = JSON.stringify( json );
+    framesCollection[i].contentWindow.postMessage(jsonString, '*');
+}
+```
+
+Exception:
+```
+2paytmOauth.min.js?ver=1528710079656:77 POST https://accounts-service.paytm.com/socket.io/?... 502 (Bad Gateway)
+
+accounts.paytm.com/oauth2/authorize?...#/login:1 Failed to load https://accounts-service.paytm.com/socket.io/?...: No 
+'Access-Control-Allow-Origin' header is present on the requested resource. Origin 'https://accounts.paytm.com' is 
+therefore not allowed access. The response had HTTP status code 502.
+```
+> _**To overcome this problem use [Disable Content-Security-Policy](https://chrome.google.com/webstore/detail/disable-content-security/ieelmcmcagommplceebfedjlakkhpden?hl=en) extension.**_ 
+>
+> ![](https://lh3.googleusercontent.com/cfY27yEpci3xXGOhnsa85XHKJACG1BVdQxjGK3pWVFfY-rFKqEDnSpqY5y_EGNhkveL2LqV884g=w26-h26-e365) Disable Content-Security-Policy for web application testing. When the icon is colored, CSP headers are disabled.
+
+From Frames to Main window messaging:
+
+```javascript
+try {
+    //To send message to parent window, then reflecting the value in Editor
+    var temp = window.document.referrer;
+    var originurl = temp.substr(0,temp.length-1);
+    if( originurl == '' ) {
+        window.parent.postMessage( 'getFramePosition', '*' );
+    } else {
+        window.parent.postMessage( 'getFramePosition', originurl);
+    }
+} catch ( e ) {
+    console.log('window.parent.postMessage « EXCEPTION');
+}
+```
