@@ -153,6 +153,55 @@ therefore not allowed access. The response had HTTP status code 502.
 >
 > ![](https://lh3.googleusercontent.com/cfY27yEpci3xXGOhnsa85XHKJACG1BVdQxjGK3pWVFfY-rFKqEDnSpqY5y_EGNhkveL2LqV884g=w26-h26-e365) Disable Content-Security-Policy for web application testing. When the icon is colored, CSP headers are disabled.
 
+```javascript
+//"permissions": [ "webRequest", "webRequestBlocking", "browsingData", "http://*/*", "https://*/*" ]
+
+// requestHeaderCSP.js
+var isCSPDisabled = false;
+
+var onHeadersReceived = function(details) {
+  if (!isCSPDisabled) {
+      return;
+  }
+
+  for (var i = 0; i < details.responseHeaders.length; i++) {
+    if ('content-security-policy' === details.responseHeaders[i].name.toLowerCase()) {
+      details.responseHeaders[i].value = '';
+    }
+  }
+
+  return {
+    responseHeaders: details.responseHeaders
+  };
+};
+
+var filter = {
+  urls: ["*://*/*"],
+  types: ["main_frame", "sub_frame"]
+};
+
+chrome.webRequest.onHeadersReceived.addListener(onHeadersReceived, filter, ["blocking", "responseHeaders"]);
+
+// Start, Stop Recording on funciton call use `isCSPDisabled = !isCSPDisabled;`
+chrome.runtime.onMessage.addListener( function(request, sender, sendResponse){
+    if(request.inspector == "startRecording") {
+        isCSPDisabled = !isCSPDisabled;
+    } else if( request.inspector == "stopRecording" ) {
+        isCSPDisabled = !isCSPDisabled;
+    }
+});
+
+var updateUI = function() {
+  var iconName = isCSPDisabled ? 'on' : 'off';
+  var title    = isCSPDisabled ? 'disabled' : 'enabled';
+
+  chrome.browserAction.setIcon({ path: "images/icon38-" + iconName + ".png" });
+  chrome.browserAction.setTitle({ title: 'Content-Security-Policy headers are ' + title });
+};
+```
+
+---
+
 From Frames to Main window messaging:
 
 ```javascript
