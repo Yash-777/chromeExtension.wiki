@@ -53,6 +53,54 @@ The indexOf() method searches the array for the specified item, and returns its 
 ```
 data.indexOf( "A" ); // 1 [Avaliable in array.]
 ```
+----
+
+ * JSON Array contains value
+
+[**Array.filter()**]() « The filter() method creates a new array with all elements that pass the test implemented by the provided function.
+```javascript
+var words = ['spray', 'limit', 'elite', 'exuberant', 'destruction', 'present'];
+
+const result = words.filter(word => word.length > 6);
+
+console.log(result);
+// expected output: Array ["exuberant", "destruction", "present"]
+```
+
+[Example](https://stackoverflow.com/a/47247054/5081877):
+```javascript
+var arr = new Array();
+arr[0] = 'Yash';
+arr[1] = '777';
+
+console.log( arr );
+var testValue = 'Yash';
+if( arr.filter( ele => ele.indexOf( testValue ) >= 0) ) {
+    console.log('Array contains this value.');
+} else {
+    console.log('Array doesnot contin this value.');
+	arr.push( testValue );
+}
+```
+
+
+ * JSON Objects contains Key & Key with specified value.
+
+```javascript
+var json = new Object();
+json['Key'] = 'key_val';
+json.property = 'property_Val';
+
+
+if( json.property ) { 
+    console.log('Object contains this key');
+    if( json.property == 'property_Val' ) {
+	    console.log('Key Contains with this value');
+	}
+} else {
+    console.log('Object doesnot contain this key.');
+}
+```
 
 ----
 
