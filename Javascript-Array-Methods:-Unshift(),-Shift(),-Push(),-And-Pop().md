@@ -103,6 +103,28 @@ if( json.property ) {
 ```
 
 ----
+[Array.findIndex()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/findIndex) Method « It returns index of the first element in a given array that satisfies the provided testing function. Otherwise -1 is returned.<br />
+ « It does not execute the function once it finds an element satisfying the testing function.<br />
+ « It does not change the original array.
+
+Syntax:
+```javascript
+array.findIndex(function(currentValue, index, arr), thisValue)
+```
+
+Example to find index of the given value
+```javascript
+var arr = new Array();
+arr[0] = 'Yash';
+arr[1] = '777';
+
+function getIndexOfEle(element, index, array) {
+  return (element == this);
+}
+
+console.log( arr.findIndex( getIndexOfEle , '777' )); // 1
+```
+----
 
 Since ECMAScript6, one can use [Set](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set): The Set object lets you store unique values of any type, whether primitive values or object references.
 
