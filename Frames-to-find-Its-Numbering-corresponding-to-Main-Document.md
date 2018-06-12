@@ -128,17 +128,36 @@ function postMessagelistener( event ) {
 var framesCollection = window.document.getElementsByTagName('IFRAME');
 for(var i = 0; i < framesCollection.length; i++) {
     var json = new Object();
-    json['message~'] = '[IFRAME, '+i+']';
+    json['message~'] = '["IFRAME", "'+i+'"]';
     var jsonString = JSON.stringify( json );
     framesCollection[i].contentWindow.postMessage(jsonString, '*');
 }
 var framesCollection = window.document.getElementsByTagName('FRAME');
 for(var i = 0; i < framesCollection.length; i++) {
     var json = new Object();
-    json['message~'] = '[FRAME, '+i+']';
+    json['message~'] = '["FRAME", "'+i+'"]';
     var jsonString = JSON.stringify( json );
     framesCollection[i].contentWindow.postMessage(jsonString, '*');
 }
+```
+
+From `POPUP.js` we can get the frame numbering form the json Object.
+
+```javascript
+var s = '["Frame", "1"]';
+var jarr = JSON.parse( s );
+console.log( jarr ); // (2) ["Frame", "1"]
+var framesPath = '';
+if( jarr[0] == 'Frame' ) {
+  framesPath = '//Frame['+jarr[1]+']';
+}
+console.log('FrameSet Path :', framesPath ); // FrameSet Path : //Frame[1]
+
+jarr[0] = "IFrame"; // Update the value from 'Frame' to 'IFrame'
+if( jarr[0] == 'IFrame' ) {
+  framesPath = '//IFrame['+jarr[1]+']';
+}
+console.log('IFrames Path : ', framesPath ); // IFrames Path :  //IFrame[1]
 ```
 
 Exception:
