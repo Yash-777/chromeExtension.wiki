@@ -58,11 +58,16 @@ window.parent.functionName();
 // ContentScript.js
 var documentType = 'window';
 if( window.self !== window.top ) {
-	console.log('IFRAME document where Content Script is executing');
-	
-	documentType = 'iframe';
+    console.log('IFRAME document where Content Script is executing');
+    documentType = 'iframe';
 } else {
-	console.log('window document where Content Script is executing');
+    console.log('window document where Content Script is executing');
+}
+// (OR) Test URL: https://www.w3schools.com/html/tryit.asp?filename=tryhtml_default
+if( document === document.defaultView.parent.document ) {
+    console.log('Main Window');
+} else {
+    console.log('IFRAME Window');
 }
 ```
  * [window.top](https://developer.mozilla.org/en-US/docs/Web/API/Window/top)
@@ -74,13 +79,13 @@ The Window.self read-only property returns the window itself, as a WindowProxy. 
 main application Window
 ```html
 <script type="text/javascript" id="extensionID_777">
-	function frameFunctionCallBack() {
-	  console.log('Function called. frameFunctionCallBack');
-	  return '777';
-	}
-	function frameFunctionCall() {
-	  console.log('Function called. frameFunctionCall');
-	}
+    function frameFunctionCallBack() {
+      console.log('Function called. frameFunctionCallBack');
+      return '777';
+    }
+    function frameFunctionCall() {
+      console.log('Function called. frameFunctionCall');
+    }
 </script>
 ```
 frame window to access parent window function.
@@ -235,5 +240,51 @@ try {
     }
 } catch ( e ) {
     console.log('window.parent.postMessage « EXCEPTION');
+}
+```
+
+----
+
+#### Final Solution:
+
+Add a listener on the event called [DOMSubtreeModified](https://developer.mozilla.org/en-US/docs/Web/Events/DOMSubtreeModified). Bind a function to it, and it gets called whenever there's a change.
+
+[Example using jQuery](https://stackoverflow.com/a/11084925/5081877):
+
+```javascript
+function DOMModificationHandler(){
+    $(this).unbind('DOMSubtreeModified.event1');
+    
+    setTimeout( function() {
+        
+        console.log('DOM get changed...');
+        onClickFunction();
+        
+        $('body').bind('DOMSubtreeModified.event1',DOMModificationHandler);
+    },3000 );
+}
+if( documentType === 'window' ) {
+    //window.addEventListener('click', onClickFunction, false);
+    $('body').bind('DOMSubtreeModified.event1',DOMModificationHandler);
+}
+function onClickFunction() {
+    console.log('« « « Click action performed on window.');
+    //framesChecking( window.document, 'IFRAME' );
+    
+    var framesCollection = window.document.getElementsByTagName('IFRAME');
+    for(var i = 0; i < framesCollection.length; i++) {
+        var jsonArr = new Array();
+        jsonArr.push("IFRAME");
+        jsonArr.push(""+i);
+        
+        var innerFrames = framesCollection[i].contentWindow;
+        
+        //json['message~'] = '["IFRAME", "'+i+'"]';
+        var json = new Object();
+        json['message~'] = JSON.stringify( jsonArr );
+        var jsonString = JSON.stringify( json );
+        innerFrames.postMessage(jsonString, '*');
+        console.log('Frames : '+ jsonString);
+    }
 }
 ```
