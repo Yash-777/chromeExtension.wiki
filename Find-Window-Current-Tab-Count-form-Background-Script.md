@@ -53,6 +53,9 @@ tabsCollection.filter( ele => ele.indexOf( curTabID ) >= 0) // ['7']
 
 Example:
 ```javascript
+var a = '1';
+console.log( ( parseInt(a) + 1 ) + '' ); // '2'
+
 var tabsCollection = new Array();
 tabsCollection[0] = 7+'';
 tabsCollection.push( 8+'' );
@@ -61,7 +64,10 @@ var curTabID = 8+'';
 var windowID = tabsCollection.findIndex( getIndexOfEle , curTabID )
 if( windowID != -1 && windowID != 0 ) {
     console.log('Array element ['+curTabID+'] is at index position : '+ windowID);
-    //request.window = windowID;
+    // request.window = ( parseInt( windowID ) + 1 ) + '';
+} else {
+    console.log('Single element is present at index position 0.');
+    // request.window = '1';
 }
 
 // TypeError: ele.indexOf is not a function as ele is int, to overcome this err use String.
@@ -75,4 +81,11 @@ if( tabsCollection.filter( ele => ele.indexOf( curTabID ) >= 0).length != 0 ) {
 function getIndexOfEle(element, index, array) {
     return (element == this);
 }
+
+// In background.js sendMessage("Integet", object, function)
+chrome.tabs.sendMessage( parseInt(curTabID), request,
+    function(response) {
+        console.log(response);
+    }
+);
 ```
