@@ -33,4 +33,41 @@ Like this:<br />
 
 #### Element [Layers](https://www.kirupa.com/html5/smooth_parallax_scrolling.htm)
 
-![](https://www.kirupa.com/html5/images/layering_scrolling_v2_144.png)
+<img src="https://www.kirupa.com/html5/images/layering_scrolling_v2_144.png" alt="" height="600px">
+
+```
+
+window.scrollY,window.pageYOffset			$(window).scrollTop()
+
+window.innerHeight				$(window).height();
+
+document.body.clientHeight 		$(document).height();
+
+outerHeight : 728
+outerWidth : 1366
+pageXOffset : 0
+pageYOffset : 79
+
+Screen:Screen
+	availHeight : 728
+	availLeft : 0
+	availTop : 0
+	availWidth : 1366
+	colorDepth : 24
+	height : 768
+	pixelDepth : 24
+width : 1366
+scrollX : 0
+scrollY : 79
+
+visualViewport : VisualViewport
+	height : 150
+	offsetLeft : 0
+	offsetTop : 0
+	onresize : null
+	onscroll : null
+	pageLeft : 0
+	pageTop : 79
+	scale : 1
+	width : 1349
+```
